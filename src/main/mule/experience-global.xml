@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd">
+	<configuration-properties doc:name="Configuration properties" doc:id="54252605-543e-495f-9f5e-1b99fd4f8e4e" file="config/${env}-properties.yaml" />
+	<global-property doc:name="Global Property" doc:id="e9ab27e5-8ebf-4507-ad78-7288a4b6a8ab" name="env" value="local" />
+	<apikit:config outboundHeadersMapName="outboundHeadersMapName" httpStatusVarName="httpStatus" doc:name="Router" doc:id="3d5ba96a-ddee-4d28-9937-cfc8a047d5a8" name="experience-api-config" api="experience-api.raml" />
+	<configuration doc:name="Configuration" doc:id="2212c207-aa57-490d-9ddf-6ce02fcb8263" defaultErrorHandler-ref="global-error-handler" />
+</mule>
