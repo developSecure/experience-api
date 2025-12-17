@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="getAmericanFlightsSubFlow" doc:id="d9e9289f-0b8c-4edc-8fd7-1bc5121cd5ce" >
+		<http:request method="GET" doc:name="FLIGHTS-PA GET: /flights" doc:id="57708cf3-d46d-4c07-a2d6-12b32cfeef87" config-ref="HTTP_Flights_Process_request_config" path="/flights" responseTimeout="${http.requester.flights-process-api.timeout}" >
+			<http:query-params ><![CDATA[#[attributes.queryParams]]]></http:query-params>
+		</http:request>
+		<ee:transform doc:name="response" doc:id="9deb5411-a25e-4e0f-b717-7346799ae568" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+	<sub-flow name="getFlightSubFlow" doc:id="a2acab75-9640-4d88-a676-69c4e28c868d" >
+		<http:request method="GET" doc:name="FLIGHTS-PA GET: /flights/ID" doc:id="009681e7-faba-45c9-84e3-46bd78ccbeaf" config-ref="HTTP_Flights_Process_request_config" path="/flights/{ID}" responseTimeout="${http.requester.flights-process-api.timeout}" >
+			<http:uri-params ><![CDATA[#[output application/java
+---
+{
+	"ID" : attributes.uriParams.ID
+}]]]></http:uri-params>
+		</http:request>
+		<ee:transform doc:name="response" doc:id="d9e8b95a-626f-4c5d-ba14-fc4768a6dd25" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+</mule>
