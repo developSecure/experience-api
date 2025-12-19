@@ -35,4 +35,34 @@ payload]]></ee:set-payload>
 			</ee:message>
 		</ee:transform>
 	</sub-flow>
+	<flow name="getFlightFlow" doc:id="117e2318-e9b0-44e0-bad7-e1d18d88251b" >
+		<http:request method="GET" doc:name="FLIGHTS-PA GET: /flights/ID" doc:id="902dd34d-2dcc-4f76-a9bd-8960cb5c7101" config-ref="HTTP_Flights_Process_request_config" path="/flights/{ID}" responseTimeout="${http.requester.flights-process-api.timeout}" >
+			<http:uri-params ><![CDATA[#[output application/java
+---
+{
+	"ID" : attributes.uriParams.ID
+}]]]></http:uri-params>
+		</http:request>
+		<ee:transform doc:name="response" doc:id="569bdb19-cbf2-4ae0-93f1-69ecae4048c3" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<error-handler >
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="c32790b2-ab79-4f77-9ae5-c6403cdd9cdf" >
+				<set-variable value="#[error.errorMessage.attributes.statusCode]" doc:name="httpStatus" doc:id="64561c98-5c25-44bc-9c75-eec0c09d9203" variableName="httpStatus" />
+				<ee:transform doc:name="error" doc:id="654fdaf8-6c03-4396-85d5-eacdfdf9f60f" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+error.errorMessage.payload]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</on-error-propagate>
+		</error-handler>
+	</flow>
 </mule>
