@@ -9,14 +9,7 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 		<http:request method="GET" doc:name="FLIGHTS-PA GET: /flights" doc:id="57708cf3-d46d-4c07-a2d6-12b32cfeef87" config-ref="HTTP_Flights_Process_request_config" path="/flights" responseTimeout="${http.requester.flights-process-api.timeout}" >
 			<http:query-params ><![CDATA[#[attributes.queryParams]]]></http:query-params>
 		</http:request>
-		<ee:transform doc:name="response" doc:id="9deb5411-a25e-4e0f-b717-7346799ae568" >
-			<ee:message >
-				<ee:set-payload ><![CDATA[%dw 2.0
-output application/json
----
-payload]]></ee:set-payload>
-			</ee:message>
-		</ee:transform>
+		<flow-ref doc:name="responseProcessingSubFlow" doc:id="995c26e6-673a-42c1-95dd-7f19efc02b7a" name="responseProcessingSubFlow" />
 	</sub-flow>
 	<sub-flow name="getFlightSubFlow" doc:id="a2acab75-9640-4d88-a676-69c4e28c868d" >
 		<http:request method="GET" doc:name="FLIGHTS-PA GET: /flights/ID" doc:id="009681e7-faba-45c9-84e3-46bd78ccbeaf" config-ref="HTTP_Flights_Process_request_config" path="/flights/{ID}" responseTimeout="${http.requester.flights-process-api.timeout}" >
@@ -25,44 +18,35 @@ payload]]></ee:set-payload>
 {
 	"ID" : attributes.uriParams.ID
 }]]]></http:uri-params>
+			<http:response-validator >
+				<http:success-status-code-validator values="200..499" />
+			</http:response-validator>
 		</http:request>
-		<ee:transform doc:name="response" doc:id="d9e8b95a-626f-4c5d-ba14-fc4768a6dd25" >
-			<ee:message >
-				<ee:set-payload ><![CDATA[%dw 2.0
-output application/json
----
-payload]]></ee:set-payload>
-			</ee:message>
-		</ee:transform>
+		<flow-ref doc:name="responseProcessingSubFlow" doc:id="1bbdc08d-2f24-4f38-adc9-c3a7b7b88e09" name="responseProcessingSubFlow"/>
 	</sub-flow>
-	<flow name="getFlightFlow" doc:id="117e2318-e9b0-44e0-bad7-e1d18d88251b" >
-		<http:request method="GET" doc:name="FLIGHTS-PA GET: /flights/ID" doc:id="902dd34d-2dcc-4f76-a9bd-8960cb5c7101" config-ref="HTTP_Flights_Process_request_config" path="/flights/{ID}" responseTimeout="${http.requester.flights-process-api.timeout}" >
-			<http:uri-params ><![CDATA[#[output application/java
----
-{
-	"ID" : attributes.uriParams.ID
-}]]]></http:uri-params>
-		</http:request>
-		<ee:transform doc:name="response" doc:id="569bdb19-cbf2-4ae0-93f1-69ecae4048c3" >
-			<ee:message >
-				<ee:set-payload ><![CDATA[%dw 2.0
-output application/json
----
-payload]]></ee:set-payload>
-			</ee:message>
-		</ee:transform>
-		<error-handler >
-			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="c32790b2-ab79-4f77-9ae5-c6403cdd9cdf" >
-				<set-variable value="#[error.errorMessage.attributes.statusCode]" doc:name="httpStatus" doc:id="64561c98-5c25-44bc-9c75-eec0c09d9203" variableName="httpStatus" />
-				<ee:transform doc:name="error" doc:id="654fdaf8-6c03-4396-85d5-eacdfdf9f60f" >
+	<sub-flow name="responseProcessingSubFlow" doc:id="9a4a0550-61c6-4044-b873-bf6883b3555a" >
+		<choice doc:name="Choice" doc:id="3105c347-ff38-4786-81fd-92469ea6befe" >
+			<when expression="#[attributes.statusCode == 200]" >
+				<ee:transform doc:name="response" doc:id="4cead3f0-9a78-41e4-bfa7-0a324f9b1aae" >
 					<ee:message >
 						<ee:set-payload ><![CDATA[%dw 2.0
 output application/json
 ---
-error.errorMessage.payload]]></ee:set-payload>
+payload]]></ee:set-payload>
 					</ee:message>
 				</ee:transform>
-			</on-error-propagate>
-		</error-handler>
-	</flow>
+			</when>
+			<otherwise >
+				<set-variable value="#[attributes.statusCode]" doc:name="httpStatus" doc:id="e9450176-60d3-4849-8e53-71b34a29c9db" variableName="httpStatus" />
+				<ee:transform doc:name="error" doc:id="be450901-6685-4ebb-aacd-cd01a3b6121b" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</otherwise>
+		</choice>
+	</sub-flow>
 </mule>

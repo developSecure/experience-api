@@ -126,6 +126,6 @@ output application/json
 		<flow-ref doc:name="getAmericanFlightsSubFlow" doc:id="a7fba006-5366-4921-8a83-57832e4a5b17" name="getAmericanFlightsSubFlow"/>
     </flow>
     <flow name="get:\flights\(ID):experience-api-config">
-		<flow-ref doc:name="getFlightFlow" doc:id="5533088f-2c1a-4e75-b6f9-4a90c74d7e3f" name="getFlightFlow"/>
+		<flow-ref doc:name="getFlightSubFlow" doc:id="5533088f-2c1a-4e75-b6f9-4a90c74d7e3f" name="getFlightSubFlow"/>
     </flow>
 </mule>
