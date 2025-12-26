@@ -19,7 +19,7 @@ http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/
 	"ID" : attributes.uriParams.ID
 }]]]></http:uri-params>
 			<http:response-validator >
-				<http:success-status-code-validator values="200..499" />
+				<http:success-status-code-validator values="200..599" />
 			</http:response-validator>
 		</http:request>
 		<flow-ref doc:name="responseProcessingSubFlow" doc:id="1bbdc08d-2f24-4f38-adc9-c3a7b7b88e09" name="responseProcessingSubFlow"/>

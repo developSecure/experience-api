@@ -3,4 +3,6 @@
     <global-property doc:name="Global Property" doc:id="e9ab27e5-8ebf-4507-ad78-7288a4b6a8ab" name="env" value="local" />
     <apikit:config name="experience-api-config" api="experience-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
     <configuration-properties doc:name="Configuration properties" doc:id="54252605-543e-495f-9f5e-1b99fd4f8e4e" file="config/${env}-properties.yaml" />
+	<import doc:name="Import" doc:id="d39ae1bc-dd73-4d0d-9733-dda49c2e2df6" file="mule-common-error-handler.xml" />
+	<configuration doc:name="global-error-handler" doc:id="5e78bcce-2d31-4456-8abf-69951603a34d" defaultErrorHandler-ref="global-error-handler" />
 </mule>
