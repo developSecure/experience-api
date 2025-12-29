@@ -10,7 +10,9 @@
                 <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
             </http:error-response>
         </http:listener>
-        <apikit:router config-ref="experience-api-config"/>
+		<flow-ref doc:name="initialLoggingSubFlow" doc:id="f6ef9070-d01b-46db-8170-782ad6a065b7" name="initialLoggingSubFlow"/>
+		<apikit:router config-ref="experience-api-config"/>
+		<flow-ref doc:name="finalisingLoggingSubFlow" doc:id="cdc6a120-348b-4c89-8da0-32fac17f4d8c" name="finalisingLoggingSubFlow" />
 		<error-handler ref="global-error-handler" />
     </flow>
     <flow name="experience-api-console">

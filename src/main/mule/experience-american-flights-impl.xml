@@ -6,6 +6,15 @@
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
 	<sub-flow name="getAmericanFlightsSubFlow" doc:id="d9e9289f-0b8c-4edc-8fd7-1bc5121cd5ce" >
+		<set-variable value="#[attributes.queryParams]" doc:name="queryParams" doc:id="3af64529-c15f-44d4-b41b-d4d0637e51ca" variableName="queryParams"/>
+		<set-variable value='#[%dw 2.0
+output application/json
+---
+{
+	status: "Get American Flights request",
+	(destination: vars.queryParams.destination) if(vars.queryParams.destination != null)
+}]' doc:name="logMessage - Get American Flights processing is started" doc:id="48b45726-5736-4ff0-b520-031f23d926e9" variableName="logMessage"/>
+		<flow-ref doc:name="commonLoggingSubFlow" doc:id="9ca03080-e62d-4817-9bb8-6091a87a8d70" name="commonLoggingSubFlow"/>
 		<http:request method="GET" doc:name="FLIGHTS-PA GET: /flights" doc:id="57708cf3-d46d-4c07-a2d6-12b32cfeef87" config-ref="HTTP_Flights_Process_request_config" path="/flights" responseTimeout="${http.requester.flights-process-api.timeout}" >
 			<http:query-params ><![CDATA[#[attributes.queryParams]]]></http:query-params>
 		</http:request>
@@ -35,6 +44,14 @@ output application/json
 payload]]></ee:set-payload>
 					</ee:message>
 				</ee:transform>
+				<set-variable value='#[%dw 2.0
+output application/json
+---
+{
+	status: "Get American Flights processing is completed",
+	(destination: vars.queryParams.destination) if(vars.queryParams.destination != null),
+	fetchedRecords: sizeOf(payload default [])
+}]' doc:name="logMessage - Get American Flights processing is completed" doc:id="aa477d35-2b11-458c-930e-66d5795607ae" variableName="logMessage" />
 			</when>
 			<otherwise >
 				<set-variable value="#[attributes.statusCode]" doc:name="httpStatus" doc:id="e9450176-60d3-4849-8e53-71b34a29c9db" variableName="httpStatus" />
@@ -46,6 +63,12 @@ output application/json
 payload]]></ee:set-payload>
 					</ee:message>
 				</ee:transform>
+				<set-variable value='#[%dw 2.0
+output application/json
+---
+{
+	status: "Get American Flights Error response"
+}]' doc:name="logMessage - Get American Flights Error response" doc:id="8b7cde48-bab2-49b8-a52a-8aa582082ae9" variableName="logMessage" />
 			</otherwise>
 		</choice>
 	</sub-flow>
