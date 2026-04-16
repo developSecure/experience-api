@@ -4,6 +4,7 @@ version: v1
 
 uses:
   restaurants-documents: datatypes/restaurants-documents.raml
+  american-flight: datatypes/american-flight.raml
 
 /find-documents:
   get:
@@ -35,3 +36,28 @@ uses:
           application/json:
             type: restaurants-documents.Response
             example: !include examples/restaurants-documents-response.json
+            
+/flights:
+  get:
+    queryParameters:
+      destination:
+        required: false
+        enum:
+          - SFO
+          - LAX
+          - CLE
+    responses:
+      200:
+        body:
+          application/json:
+            type: american-flight.AmericanFlight[]
+            example: !include examples/american-flights-response-200.json
+
+  /{ID}:
+    get:
+      responses:
+        200:
+          body:
+            application/json:
+              type: american-flight.AmericanFlight
+              example: !include examples/american-flight-response-200.json

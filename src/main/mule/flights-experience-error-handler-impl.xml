@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="getFlightFlow" doc:id="d157c657-ab8c-4c61-92e5-6005db4a074b" >
+		<http:request method="GET" doc:name="FLIGHTS-PA GET: /flights/ID" doc:id="31d16b8d-339b-485d-b8e6-93ada7358999" config-ref="HTTP_Flights_Process_request_config" path="/flights/{ID}" responseTimeout="${http.requester.flights-process-api.timeout}" >
+			<http:uri-params ><![CDATA[#[output application/java
+---
+{
+	"ID" : attributes.uriParams.ID
+}]]]></http:uri-params>
+		</http:request>
+		<ee:transform doc:name="response" doc:id="76853769-05bd-4f6f-8951-0cc7dfa647a1" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<error-handler >
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="627525bd-7be9-4f3a-a69c-994a84c2c7ee" >
+				<set-variable value="#[error.errorMessage.attributes.statusCode]" doc:name="httpStatus" doc:id="3144e1b8-38f4-4d38-a13a-f3353c5ff331" variableName="httpStatus" />
+				<ee:transform doc:name="error" doc:id="c39101dd-947a-4b43-a74f-04bfed0c0c4a" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+error.errorMessage.payload]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</on-error-propagate>
+		</error-handler>
+	</flow>
+</mule>
